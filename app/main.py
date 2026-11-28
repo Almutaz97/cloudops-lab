@@ -1,3 +1,12 @@
+import psycopg
+
+from app.incidents import router as incidents_router
+
+from fastapi import HTTPException
+from app.db import get_connection
+
+from app.services import router as services_router
+
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -27,6 +36,9 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+app.include_router(services_router)
+
+app.include_router(incidents_router)
 
 @app.get("/health")
 def health():
@@ -35,7 +47,21 @@ def health():
 
 @app.get("/ready")
 def ready():
+    try:
+        with get_connection() as conn:
+            conn.execute("SELECT 1")
+    except psycopg.Error as exc:
+        logger.warning(
+            "Database readiness check failed: %s",
+            type(exc).__name__,
+        )
+        raise HTTPException(
+            status_code=503,
+            detail="Database unavailable",
+        ) from exc
+
     return {"status": "ready"}
+
 
 @app.exception_handler(Exception)
 async def handle_unexpected_error(request: Request, exc: Exception):

@@ -1,3 +1,6 @@
+from unittest.mock import patch
+import psycopg
+
 from fastapi.testclient import TestClient
 from app.main import app
 
@@ -11,10 +14,12 @@ def test_health():
 
 
 def test_readiness():
-    response = client.get("/ready")
+    with patch("app.main.get_connection") as mock_connection:
+        response = client.get("/ready")
+
     assert response.status_code == 200
     assert response.json() == {"status": "ready"}
-
+    mock_connection.assert_called_once()
 
 def test_unknown_endpoint():
     response = client.get("/nonexistent")
@@ -24,3 +29,13 @@ def test_unknown_endpoint():
 def test_method_not_allowed():
     response = client.post("/health")
     assert response.status_code == 405
+
+def test_readiness_database_unavailable():
+    with patch(
+        "app.main.get_connection",
+        side_effect=psycopg.OperationalError("Simulated DB failure"),
+    ):
+        response = client.get("/ready")
+
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Database unavailable"}

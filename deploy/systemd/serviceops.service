@@ -10,6 +10,8 @@ WorkingDirectory=/home/ubuntu/projects/cloudops-lab
 
 Environment=PYTHONUNBUFFERED=1
 
+EnvironmentFile=/home/ubuntu/projects/cloudops-lab/.env
+
 ExecStart=/home/ubuntu/projects/cloudops-lab/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 Restart=on-failure
