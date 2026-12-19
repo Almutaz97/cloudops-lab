@@ -132,3 +132,39 @@ Script: `scripts/serviceops-check.sh`
 - Service restart: startup timing issue identified.
 - Retry logic: successful verification after restart.
 
+## Monitoring Worker
+
+The monitoring worker runs independently from the FastAPI
+application and periodically checks enabled services.
+
+### Monitoring Behavior
+
+- Default monitoring interval: 15 seconds.
+- Default HTTP timeout: 3 seconds.
+- HTTP 2xx responses indicate healthy services.
+- Three consecutive failures trigger an automatic incident.
+- Duplicate open monitoring incidents are prevented.
+- Service recovery automatically resolves monitoring incidents.
+- Manual incidents are not automatically resolved.
+
+### Security
+
+- Explicit destination allowlist.
+- Direct IPv4 destinations only.
+- Link-local and metadata endpoint protection.
+- HTTP redirects and environment proxies disabled.
+- Restricted HTTP request logging.
+
+### Service Management
+
+    sudo systemctl status serviceops-worker
+    sudo systemctl restart serviceops-worker
+    sudo journalctl -u serviceops-worker -f
+
+### Verified Scenarios
+
+- 34 automated tests passed.
+- Real HTTP failure and recovery verified.
+- Automatic incident creation and resolution verified.
+- Duplicate incident prevention verified.
+- Automatic systemd restart after SIGKILL verified.

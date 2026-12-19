@@ -22,3 +22,44 @@ def get_settings() -> Settings:
         app_name=app_name,
         log_level=log_level,
     )
+
+@dataclass(frozen=True)
+class WorkerSettings:
+    interval: int
+    timeout: int
+    allowed_origins: frozenset[str]
+
+
+def get_worker_settings() -> WorkerSettings:
+    from app.monitor_policy import validate_target_url
+
+    interval = int(
+        os.getenv("SERVICEOPS_MONITOR_INTERVAL", "15")
+    )
+
+    timeout = int(
+        os.getenv("SERVICEOPS_MONITOR_TIMEOUT", "3")
+    )
+
+    allowed_origins = frozenset(
+        origin.strip()
+        for origin in os.getenv(
+            "SERVICEOPS_MONITOR_ALLOWED_ORIGINS", ""
+        ).split(",")
+        if origin.strip()
+    )
+
+    if interval <= 0 or timeout <= 0:
+        raise ValueError("Invalid monitoring timing")
+
+    if not allowed_origins:
+        raise ValueError("No monitoring destinations configured")
+
+    for origin in allowed_origins:
+        validate_target_url(origin, {origin})
+
+    return WorkerSettings(
+        interval=interval,
+        timeout=timeout,
+        allowed_origins=allowed_origins,
+    )
