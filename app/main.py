@@ -17,6 +17,7 @@ from fastapi.responses import JSONResponse
 from app.config import get_settings
 from app.logging_config import configure_logging
 
+from app.metrics import router as metrics_router
 
 settings = get_settings()
 logger = configure_logging(settings.log_level)
@@ -37,8 +38,8 @@ app = FastAPI(
 )
 
 app.include_router(services_router)
-
 app.include_router(incidents_router)
+app.include_router(metrics_router)
 
 @app.get("/health")
 def health():

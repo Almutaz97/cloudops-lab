@@ -16,3 +16,4 @@ uvicorn==0.54.0
 psycopg==3.3.9
 psycopg-binary==3.3.9
 httpx==0.28.1
+prometheus-client==0.22.1

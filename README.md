@@ -80,3 +80,8 @@ These capabilities will be implemented and documented incrementally.
 Each phase prioritizes reproducible deployment, practical troubleshooting, version control, security awareness, and clear technical documentation.
 
 **Status:** Work in progress — Phase 1.
+
+## Deployment
+
+See [Local Infrastructure Deployment](docs/local-deployment.md)
+for installation, operations, security, and validation.

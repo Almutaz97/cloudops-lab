@@ -1,0 +1,98 @@
+{
+  "uid": "serviceops-overview",
+  "title": "ServiceOps Infrastructure Overview",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "API Scrape Status",
+      "type": "stat",
+      "gridPos": {"x": 0, "y": 0, "w": 8, "h": 5},
+      "datasource": {
+        "type": "prometheus",
+        "uid": "serviceops-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=\"serviceops\"}",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Database Availability",
+      "type": "stat",
+      "gridPos": {"x": 8, "y": 0, "w": 8, "h": 5},
+      "datasource": {
+        "type": "prometheus",
+        "uid": "serviceops-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "serviceops_db_up",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Latest Check Age (Seconds)",
+      "type": "stat",
+      "gridPos": {"x": 16, "y": 0, "w": 8, "h": 5},
+      "datasource": {
+        "type": "prometheus",
+        "uid": "serviceops-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "time() - (serviceops_last_check_timestamp_seconds > 0)",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Monitored Service Status",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 5, "w": 12, "h": 9},
+      "datasource": {
+        "type": "prometheus",
+        "uid": "serviceops-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "serviceops_services",
+          "legendFormat": "{{status}}"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Open Incidents",
+      "type": "timeseries",
+      "gridPos": {"x": 12, "y": 5, "w": 12, "h": 9},
+      "datasource": {
+        "type": "prometheus",
+        "uid": "serviceops-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "serviceops_open_incidents",
+          "legendFormat": "{{source}}"
+        }
+      ]
+    }
+  ]
+}

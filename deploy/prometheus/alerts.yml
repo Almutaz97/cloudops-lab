@@ -1,0 +1,27 @@
+groups:
+  - name: serviceops-alerts
+
+    rules:
+      - alert: ServiceOpsApiDown
+        expr: up{job="serviceops"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: ServiceOps API is unavailable
+
+      - alert: ServiceOpsDatabaseDown
+        expr: serviceops_db_up == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: PostgreSQL is unavailable
+
+      - alert: ServiceOpsIncidentOpen
+        expr: serviceops_open_incidents{source="monitor"} > 0
+        for: 15s
+        labels:
+          severity: warning
+        annotations:
+          summary: An automatic monitoring incident is open
